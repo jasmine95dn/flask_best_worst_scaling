@@ -1,12 +1,28 @@
 from project.generator import DataGenerator
 from config import basedir
 import os
+from io import BytesIO
 from itertools import chain
 from collections import Counter
 
 ###############################
 # Unit Tests for generator.py #
 ###############################
+
+
+def test_generate_items_deduplicates_crlf_lines():
+    data = DataGenerator()
+    data.generate_items(BytesIO(b"A\r\nB\r\nA\r\n"))
+
+    assert data.items == {"A", "B"}
+
+
+def test_generate_items_normalizes_lines_across_files():
+    data = DataGenerator()
+    data.generate_items(BytesIO(b"New York\nLondon\n"))
+    data.generate_items(BytesIO(b"Paris\r\n \t\r\n London \r\nNew York\r\n"))
+
+    assert data.items == {"New York", "London", "Paris"}
 
 
 def test_generator():

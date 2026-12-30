@@ -308,9 +308,9 @@ class DataGenerator(BaseGenerator):
                 list: update list of items with this file (attribute :attr:`items`).
 
         """
-        input_file = file_name.read().decode(encoding="utf-8", errors="ignore").strip()
-        data = input_file.split("\n") if input_file != "" else []
-        self.items = self.items.union(set(data))
+        input_file = file_name.read().decode(encoding="utf-8", errors="ignore")
+        items = (line.strip() for line in input_file.splitlines())
+        self.items.update(item for item in items if item)
 
     def generate_data(self):
         """
